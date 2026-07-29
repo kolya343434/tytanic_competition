@@ -1,0 +1,29 @@
+catboost:
+  depth: 4
+  iterations: 200
+  l2_leaf_reg: 3
+  learning_rate: 0.01
+lightgbm:
+  learning_rate: 0.05
+  max_depth: 3
+  n_estimators: 25
+  num_leaves: 3
+xgboost:
+  learning_rate: 0.03
+  max_depth: 2
+  max_leaves: 7
+  n_estimators: 10
+decision_tree:
+  criterion: gini
+  max_depth: 10
+  min_samples_leaf: 2
+  min_samples_split: 10
+random_forest:
+  criterion: gini
+  max_depth: 10
+  max_features: sqrt
+  min_samples_leaf: 1
+  min_samples_split: 10
+  n_estimators: 100
+ridge:
+  C: 10.0
