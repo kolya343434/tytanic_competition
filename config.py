@@ -12,6 +12,15 @@ config = {
         'seed': 0xFACED,
     },
 
+    'run': {   # перед запуском ознакомиться с : predict , stacking , model
+    'action': 'predict',
+        # варианты:
+        # 'train'              — только обучение (classic ML или DNN, смотря на config.model.model_name)
+        # 'predict'             — только инференс (используются уже сохранённые модели)
+        # 'train_and_predict'   — обучение + сразу инференс
+        # 'stacking'            — обучение стекинга (base_models + мета-модель)
+    },
+
 
     'paths': {
         'path_to_train_csv': './dataset/train.csv',
@@ -19,11 +28,12 @@ config = {
         
     },
 
+    # настройки предикт файла только для классик мл , обязательно здесь надо выбрать нужную настройку 
     'predict': {
-        'mode': 'stacking',              # 'single' | 'ensemble_avg' | 'ensemble_voting' | 'ensemble_stacking' | stacking
-        'model_name': 'linear_regression',      # используется, если mode == 'single'
+        'mode': 'single',              # 'single' | 'ensemble_avg' | 'ensemble_voting' |  stacking
+        'model_name': 'linear_regression',      # используется, если mode == 'single' , а также важно чтобы эта модель была обучена до этого
         'ensemble_models': [  "linear_regression" ,"random_forest", "xgboost", "lightgbm"],  # для ensemble режимов
-        'use_folds': 'best',   # 'all' | 'best' 
+        'use_folds': 'all',   # 'all' | 'best' 
     },
 
     # для стекинга 
@@ -33,7 +43,7 @@ config = {
     },
 
     'model': {
-        'model_name': "lightgbm", # linear_regression,  ridge, lasso,  elasticnet,  knn,  decision_tree, random_forest, catboost, lightgbm, xgboost
+        'model_name': "linear_regression", # linear_regression,  ridge, lasso,  elasticnet,  knn,  decision_tree, random_forest, catboost, lightgbm, xgboost
 
         'linear_regression': {},
 
@@ -103,7 +113,6 @@ config = {
             "epoch": 10,     #+
             "patience": 5, #+
             "optimizer": 'AdamW',#+
-            "activation": "GELU",
             'weight_decay': 1e-2  ,#+
             'min_delta' : 0.01
         }
@@ -128,25 +137,8 @@ config = {
         'early_stopping_epochs': 100,
         'lr': 1e-4 / 100,
 
-        'mixed_precision': True,
-        'gradient_accumulation': False,
-        'gradient_clipping': False,
-        'gradient_accumulation_steps': 8,
-        'clip_value': 2,
-        
-        'warmup_scheduler': True,
-        'warmup_epochs': 5,
-        'warmup_multiplier': 100,
-
-        'debug': False,
-        'number_of_train_debug_samples': 5000,
-        'number_of_val_debug_samples': 1000,
-
         'device': 'cuda',
-        'save_best': True,
-        'save_last': False,
-        'verbose_plots': False,
-        'resume_from_latest_checkpoint': False,
+        
     },
 
 
@@ -155,8 +147,8 @@ config = {
     },
 
     'save': {
-        'save_model': False,
-        'save_oof': False,
+        'save_model': True,
+        'save_oof': True,
         'save_to_csv': True
     }
 

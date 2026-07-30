@@ -27,3 +27,14 @@ random_forest:
   n_estimators: 100
 ridge:
   C: 10.0
+elasticnet:
+  C: 10.0
+  l1_ratio: 0.1
+dnn:
+  lr: 0.01
+  batch_size: 32
+  epoch: 10
+  patience: 5
+  optimizer: AdamW
+  weight_decay: 0.01
+  min_delta: 0.01

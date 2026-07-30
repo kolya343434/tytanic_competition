@@ -30,6 +30,23 @@ from deep_learning.dl_model import Model
 
 
 def train_one_fold(fold, X_train, y_train, X_val, y_val, config):
+
+    """
+    Train model on one cross-validation fold.
+
+    Args:
+        fold (int): Current fold number.
+        X_train (pd.DataFrame): Training features.
+        y_train (pd.Series): Training targets.
+        X_val (pd.DataFrame): Validation features.
+        y_val (pd.Series): Validation targets.
+        config: Training configuration.
+
+    Returns:
+        tuple:
+            best_val_loss (float): Best validation loss.
+            best_model_state (dict): Model weights with best performance.
+    """
     set_seed(config.general.seed + fold)
 
     train_dataset = TitanicDataset(X_train, y_train)
@@ -98,14 +115,25 @@ def train_one_fold(fold, X_train, y_train, X_val, y_val, config):
 
     save_loss_plot(train_history, val_history, fold, output_dir="plots")
 
-    if best_model_state is not None:
-        torch.save(best_model_state, f"models/model_fold_{fold}.pt")
-
-    return best_val_loss
-
-
+    return best_val_loss, best_model_state
 
 def run_dl_training(config):
+    """
+    Run full deep learning training pipeline.
+
+    Performs:
+    - data loading
+    - Stratified K-Fold splitting
+    - model training on each fold
+    - saving results and model weights
+
+    Args:
+        config: Configuration object with training parameters.
+
+    Returns:
+        list:
+            Validation losses for each fold.
+    """
     set_seed(config.general.seed)
 
     os.makedirs("plots", exist_ok=True)
@@ -114,19 +142,24 @@ def run_dl_training(config):
 
     X, y = get_train_data()
 
-    
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=config.general.seed)
 
     fold_scores = []
+    fold_model_states = []
     for fold, (train_idx, val_idx) in enumerate(tqdm(skf.split(X, y), total=skf.get_n_splits(), desc="Folds")):
         X_train, X_val = X.iloc[train_idx], X.iloc[val_idx]
         y_train, y_val = y.iloc[train_idx], y.iloc[val_idx]
 
-        fold_score = train_one_fold(fold, X_train, y_train, X_val, y_val, config)
+        fold_score, fold_model_state = train_one_fold(fold, X_train, y_train, X_val, y_val, config)
         fold_scores.append(fold_score)
+        fold_model_states.append(fold_model_state)
         tqdm.write(f"Fold {fold}: best val loss = {fold_score:.4f}")
 
     print(f"mean = {np.mean(fold_scores):.4f}, std = {np.std(fold_scores):.4f}")
+
+    if config.save.save_model:
+        torch.save({"model_states": fold_model_states, "scores": fold_scores}, "models/dnn_5_folds.pt")
+
     save_experiment_results(fold_scores, config)
 
     return fold_scores

@@ -21,15 +21,24 @@ import datetime
 
 # для стекинга 
 def load_meta_model():
+    """
+    Load the trained stacking meta-model from disk.
+    """
     return joblib.load("models/stacking_meta.pkl")
 
 def load_trained_models(model_name):
-    
+    """
+    Load trained cross-validation models and their validation scores.
+    """
     path = f"models/{model_name}_5_folds.pkl"
     return joblib.load(path)
 
 
 def predict_proba_avg_folds(model_name, X_test, use_folds='all', higher_is_better=True):
+    """
+    Predict class probabilities using either all CV folds (averaged)
+    or the single best-performing fold.
+    """
     data = load_trained_models(model_name)
     models = data["models"]
     scores = data["scores"]
@@ -46,6 +55,10 @@ def predict_proba_avg_folds(model_name, X_test, use_folds='all', higher_is_bette
     
 
 def get_model_probs(model_names, X_test, use_folds='all', config=None):
+    """
+    Generate probability predictions for multiple trained models.
+    Returns a dictionary {model_name: probabilities}.
+    """
     probs_dict = {}
     for name in model_names:
         probs_dict[name] = predict_proba_avg_folds(
@@ -56,12 +69,18 @@ def get_model_probs(model_names, X_test, use_folds='all', config=None):
 
 
 def predict_single(config, X_test, threshold=0.5):
+    """
+    Predict labels using a single trained model.
+    """
     probs_dict = get_model_probs([config.predict.model_name], X_test, config.predict.use_folds, config)
     probs = probs_dict[config.predict.model_name]
     return (probs > threshold).astype(int)
 
 
 def predict_ensemble_avg(config, X_test, threshold=0.5):
+    """
+    Predict labels by averaging probabilities from multiple models.
+    """
     probs_dict = get_model_probs(config.predict.ensemble_models, X_test, config.predict.use_folds, config)
     avg_probs = np.mean(list(probs_dict.values()), axis=0)
     return (avg_probs > threshold).astype(int)

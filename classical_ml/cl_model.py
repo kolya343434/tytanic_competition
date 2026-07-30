@@ -14,7 +14,7 @@ from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.linear_model import LogisticRegression, RidgeClassifier
 
 def get_linear_regression(config):
-    return LogisticRegression(C=np.inf, max_iter=1000)
+   return LogisticRegression(C=np.inf, max_iter=1000)
 
 
 def get_ridge(config):
@@ -155,6 +155,12 @@ META_MODEL_REGISTRY = {
 
 
 def train_stacking(config, oof_predictions, y):
+    """
+    Train and evaluate the stacking meta-model using OOF predictions.
+
+    Returns:
+        Mean and standard deviation of the CV score.
+    """
     X_meta = np.column_stack(list(oof_predictions.values()))
 
     meta_model = META_MODEL_REGISTRY[config.stacking.meta_model](config)

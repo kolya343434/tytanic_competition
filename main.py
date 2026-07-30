@@ -7,34 +7,45 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent / "deep_learning"))
 
 from config import config
-
+from deep_learning.dl_predict import run_predict as run_dl_predict
 from classical_ml.cl_pipline import run_baseline_pipeline
 from classical_ml.cl_predict import run_predict
+from classical_ml.cl_predict import run_predict as run_classic_predict
+from deep_learning.dl_train import *
 
 
 
-#avaliable models
-"""       
-            "linear_regression": 
-            "lasso": 
-            "ridge": 
-            "elasticnet": 
-            knn
-            decision_tree
-            random_forest
-            catboost
-            lightgbm
-        
-"""
+def train():
+    if config.model.model_name == "dnn":
+        run_dl_training(config)
+    else:
+        run_baseline_pipeline(config)
 
 
-#if config.model.model_name  == "dnn":
-   # run_dl_training(config)
-#else:
+def predict():
+    if config.model.model_name == "dnn":
+        run_dl_predict(config)
+    else:
+        run_classic_predict(config)
 
-#run_baseline_pipeline(config)
-#run_stacking_pipeline(config)
-run_predict(config)
 
-    
+def train_and_predict():
+    train()
+    predict()
+
+
+def stacking():
+    run_stacking_pipeline(config)
+
+
+RUN_DISPATCH = {
+    "train": train,
+    "predict": predict,
+    "train_and_predict": train_and_predict,
+    "stacking": stacking,
+}
+
+
+if __name__ == "__main__":
+    RUN_DISPATCH[config.run.action]()
 

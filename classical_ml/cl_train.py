@@ -15,6 +15,38 @@ os.makedirs("models", exist_ok=True)
 os.makedirs("experiments", exist_ok=True)
 
 def run_cv(model_fn, X, y, config, prediction_type="class"):# prediction_type= "class" or "proba" в стекинге нужна вероятность 
+    """Запускает процесс кросс-валидации для указанной модели с поддержкой OOF-предсказаний и сохранения результатов.
+
+    Функция выполняет Stratified K-Fold кросс-валидацию, обучает модель на каждом
+    фолде, вычисляет метрики качества, собирает Out-Of-Fold (OOF) предсказания
+    (необходимые, например, для стекинга) и при необходимости сохраняет обученные
+    модели, предсказания и логи в CSV-файл.
+
+    Args:
+        model_fn (str): Ключ модели в словаре `MODEL_REGISTRY`, определяющий
+          тип создаваемой модели.
+        X (pd.DataFrame): Матрица признаков для обучения.
+        y (pd.Series): Целевая переменная (метки классов).
+        config (object): Объект конфигурации (обычно OmegaConf или Namespace),
+          содержащий параметры разбиения (`config.split`), сида (`config.general`),
+          метрик (`config.metric`), параметров модели (`config.model`) и путей
+          сохранения (`config.save`).
+        prediction_type (str, optional): Тип возвращаемых предсказаний. 
+          Допустимые значения:
+            - `"class"`: возвращает жесткие классы (метод `predict`).
+            - `"proba"`: возвращает вероятности для положительного класса 
+              (метод `predict_proba`). По умолчанию `"class"`.
+
+    Returns:
+        tuple: 
+            - `fold_scores` (list of float): Значения метрики качества для каждого фолда.
+            - `oof_preds` (np.ndarray): Массив Out-Of-Fold предсказаний для всего набора данных X.
+
+    Raises:
+        ValueError: Если `prediction_type="proba"`, но модель `model_fn` 
+          отсутствует в списке `config.predict.ensemble_models` и не поддерживает 
+          `predict_proba()`.
+    """
     skf = StratifiedKFold(n_splits=config.split.n_splits, shuffle=True, random_state=config.general.seed)
     oof_preds = np.zeros(len(X))
     fold_scores = []

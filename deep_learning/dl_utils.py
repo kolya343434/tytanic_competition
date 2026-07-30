@@ -6,9 +6,17 @@ import random
 import matplotlib.pyplot as plt
 import numpy as np
 import torch
-
+from omegaconf import OmegaConf
 
 def set_seed(seed):
+    """
+    Set random seeds for reproducible experiments.
+
+    Args:
+        seed (int):
+            Random seed value for Python, NumPy and PyTorch.
+    """
+
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -18,6 +26,23 @@ def set_seed(seed):
 
 
 def save_loss_plot(train_history, val_history, fold, output_dir):
+    """
+    Save training and validation loss curves.
+
+    Args:
+        train_history (list):
+            Loss values on training data for each epoch.
+
+        val_history (list):
+            Loss values on validation data for each epoch.
+
+        fold (int):
+            Cross-validation fold number.
+
+        output_dir (str):
+            Directory where the plot will be saved.
+    """
+
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.plot(train_history, label="train loss")
     ax.plot(val_history, label="val loss")
@@ -30,6 +55,23 @@ def save_loss_plot(train_history, val_history, fold, output_dir):
     plt.close(fig)
 
 def save_experiment_results(fold_scores, config):
+    """
+    Save model training results to CSV file.
+
+    Stores:
+    - experiment id
+    - model parameters
+    - mean and standard deviation of validation scores
+    - individual fold scores
+
+    Args:
+        fold_scores (list):
+            Validation scores from cross-validation folds.
+
+        config:
+            Training configuration containing model parameters
+            and saving options.
+    """
     run_id = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     relevant_params = dict(config.model.dnn)
 
@@ -48,4 +90,13 @@ def save_experiment_results(fold_scores, config):
     
     
         print(f"Эксперимент {run_id} успешно сохранён!")
+
+    if os.path.exists("best_params.yaml"):
+        all_params = OmegaConf.load("best_params.yaml")
+    else:
+        all_params = OmegaConf.create({})
+
+    all_params["dnn"] = dict(config.model.dnn)
+    OmegaConf.save(all_params, "best_params.yaml")
+    print(f"Сохранено в best_params.yaml: dnn -> {dict(config.model.dnn)}")
 

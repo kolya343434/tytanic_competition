@@ -152,12 +152,18 @@ def tune_gyperparam(model_fn, X, y, config):
 
 
 def get_last_model_path():
+    """
+    Return the path to the most recently saved model.
+    """
     files = glob.glob("models/*_last_fold.pkl")
     latest_file = max(files, key=os.path.getmtime)  # по времени изменения файла
     return latest_file
 
 
 def save_best_params(model_fn, best_params, path="best_params.yaml"):
+    """
+    Save the best hyperparameters for a model to a YAML file.
+    """
     if os.path.exists(path):
         all_params = OmegaConf.load(path)
     else:
