@@ -99,8 +99,9 @@
 Всё управляется через `config.py` (какая модель/режим активны) и единую точку входа `main.py`:
 
 скачка нужных библиотек
+```
 py -m pip install -r requirements.txt
-```python
+python
 python main.py
 ```
 
