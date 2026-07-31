@@ -13,6 +13,7 @@ import joblib
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.linear_model import LogisticRegression, RidgeClassifier
 
+# linreg
 def get_linear_regression(config):
    return LogisticRegression(C=np.inf, max_iter=1000)
 
@@ -163,13 +164,13 @@ def train_stacking(config, oof_predictions, y):
     """
     X_meta = np.column_stack(list(oof_predictions.values()))
 
-    meta_model = META_MODEL_REGISTRY[config.stacking.meta_model](config)
+    meta_model = META_MODEL_REGISTRY[config.model.stacking.meta_model](config)
 
     # оценка качества стекинга через CV на мета-признаках
     skf = StratifiedKFold(n_splits=config.split.n_splits, shuffle=True, random_state=config.general.seed)
     scores = cross_val_score(meta_model, X_meta, y, cv=skf, scoring=config.metric.name)
 
-    print(f"Stacking meta-model ({config.stacking.meta_model}): mean_score = {scores.mean():.4f}, std = {scores.std():.4f}")
+    print(f"Stacking meta-model ({config.model.stacking.meta_model}): mean_score = {scores.mean():.4f}, std = {scores.std():.4f}")
 
     # финальное обучение мета-модели на всех OOF-данных
     meta_model.fit(X_meta, y)

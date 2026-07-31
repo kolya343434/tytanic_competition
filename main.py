@@ -18,6 +18,8 @@ from deep_learning.dl_train import *
 def train():
     if config.model.model_name == "dnn":
         run_dl_training(config)
+    elif config.model.model_name == "stacking":
+        run_stacking_pipeline(config)
     else:
         run_baseline_pipeline(config)
 
@@ -34,15 +36,12 @@ def train_and_predict():
     predict()
 
 
-def stacking():
-    run_stacking_pipeline(config)
-
 
 RUN_DISPATCH = {
     "train": train,
     "predict": predict,
     "train_and_predict": train_and_predict,
-    "stacking": stacking,
+
 }
 
 

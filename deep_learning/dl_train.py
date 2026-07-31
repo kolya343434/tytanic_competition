@@ -102,7 +102,7 @@ def train_one_fold(fold, X_train, y_train, X_val, y_val, config):
         scheduler.step()
 
         epoch_bar.set_postfix(train=f"{train_epoch_loss:.4f}", val=f"{val_epoch_loss:.4f}")
-
+        # early stopping
         if val_epoch_loss < (best_val_loss - config.model.dnn.min_delta):
             best_val_loss = val_epoch_loss
             patience_counter = 0

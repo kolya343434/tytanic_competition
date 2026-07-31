@@ -10,7 +10,7 @@ import torch
 import pandas as pd
 import os
 from data import get_test_data
-
+from config import config
 
 def run_predict(config):
     """
@@ -53,6 +53,3 @@ def run_predict(config):
     print(f"Сохранено: {file_path}")
 
 
-if __name__ == "__main__":
-    from config import config
-    run_predict(config)

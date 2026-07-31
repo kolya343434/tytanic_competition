@@ -65,9 +65,9 @@ def tune_gyperparam(model_fn, X, y, config):
     criterion_list = ['gini']
 
     # catboost
-    depth_list = [4, 6, 8]
-    learning_rate_list = [0.01, 0.05, 0.1]
-    l2_leaf_reg_list = [1, 3, 5]
+    depth_list = [4,  8]
+    learning_rate_list = [0.01,  0.1]
+    l2_leaf_reg_list = [1,  5]
     iterations_list = [200, 400]
 
     # lightgbm
@@ -78,10 +78,12 @@ def tune_gyperparam(model_fn, X, y, config):
 
 
     # xgboost
-    n_estimators_xgb_list = [5,7,10]
-    max_depth_xgb_list = [1,2,3]
-    learning_rate_xgb_list = [0.03, 0.05,0.08]
+    n_estimators_xgb_list = [100, 200, 300]
+    max_depth_xgb_list = [3, 5, 7]
+    learning_rate_xgb_list =  [0.01, 0.05, 0.1]
     max_leaves_list = [ 7,14,16]
+
+
 
     # lin regres
     if model_fn in ["lasso", "ridge"]:
@@ -159,7 +161,7 @@ def get_last_model_path():
     latest_file = max(files, key=os.path.getmtime)  # по времени изменения файла
     return latest_file
 
-
+# сохранение лучших гипепараметров 
 def save_best_params(model_fn, best_params, path="best_params.yaml"):
     """
     Save the best hyperparameters for a model to a YAML file.

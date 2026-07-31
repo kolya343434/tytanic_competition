@@ -6,7 +6,7 @@ import os
 import pandas as pd
 import numpy as np
 
-
+# подбор гиперпараметров и обучение бьазовой моедли 
 def run_baseline_pipeline(config):
     """
     Run the baseline ML pipeline: tuning, cross-validation and model training.
@@ -17,14 +17,14 @@ def run_baseline_pipeline(config):
 
     tune_gyperparam(model_fn, X, y, config)
 
-    config.save.save_to_csv = True
-    config.save.save_model = True
-
     prediction_type = "class"
     run_cv(model_fn, X, y, config, prediction_type)
 
-    config.save.save_to_csv = False
-    config.save.save_model = False
+    
+
+# запуск обучения метамоедли и ансамбля без подбора гиперпарамтров
+import os
+import yaml
 
 
 def run_stacking_pipeline(config):
@@ -35,7 +35,7 @@ def run_stacking_pipeline(config):
 
     oof_predictions = {}
 
-    for model_name in config.stacking.base_models:
+    for model_name in config.model.stacking.base_models:
 
         config.model.model_name = model_name
 

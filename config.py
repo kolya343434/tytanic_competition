@@ -15,7 +15,7 @@ config = {
     'run': {   # перед запуском ознакомиться с : predict , stacking , model
     'action': 'predict',
         # варианты:
-        # 'train'              — только обучение (classic ML или DNN, смотря на config.model.model_name)
+        # 'train'              — обучение (classic ML или DNN или stacking, смотря на config.model.model_name)
         # 'predict'             — только инференс (используются уже сохранённые модели)
         # 'train_and_predict'   — обучение + сразу инференс
         # 'stacking'            — обучение стекинга (base_models + мета-модель)
@@ -30,20 +30,21 @@ config = {
 
     # настройки предикт файла только для классик мл , обязательно здесь надо выбрать нужную настройку 
     'predict': {
-        'mode': 'single',              # 'single' | 'ensemble_avg' | 'ensemble_voting' |  stacking
-        'model_name': 'linear_regression',      # используется, если mode == 'single' , а также важно чтобы эта модель была обучена до этого
+        'mode': 'ensemble_voting',              # 'single' | 'ensemble_avg' | 'ensemble_voting' |  stacking
+        'model_name': 'catboost',      # используется, если mode == 'single' , а также важно чтобы эта модель была обучена до этого
         'ensemble_models': [  "linear_regression" ,"random_forest", "xgboost", "lightgbm"],  # для ensemble режимов
         'use_folds': 'all',   # 'all' | 'best' 
     },
 
-    # для стекинга 
-    'stacking': {
-        'base_models': ["linear_regression" ,"random_forest", "xgboost", "lightgbm"],
-        'meta_model': "linear_regression",   # или linear_regression , ridge
-    },
+    
 
     'model': {
-        'model_name': "linear_regression", # linear_regression,  ridge, lasso,  elasticnet,  knn,  decision_tree, random_forest, catboost, lightgbm, xgboost
+        'model_name': "dnn", #stacking , dnn , linear_regression,  ridge, lasso,  elasticnet,  knn,  decision_tree, random_forest, catboost, lightgbm, xgboost 
+        # для стекинга 
+        'stacking': {
+                'base_models': ["linear_regression" ,"random_forest", "xgboost", "lightgbm"],
+                'meta_model': "linear_regression",   # или linear_regression , ridge
+            },
 
         'linear_regression': {},
 

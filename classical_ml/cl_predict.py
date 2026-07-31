@@ -26,6 +26,7 @@ def load_meta_model():
     """
     return joblib.load("models/stacking_meta.pkl")
 
+# загрузка параметров натренерованной модели
 def load_trained_models(model_name):
     """
     Load trained cross-validation models and their validation scores.
@@ -33,7 +34,7 @@ def load_trained_models(model_name):
     path = f"models/{model_name}_5_folds.pkl"
     return joblib.load(path)
 
-
+# прогоняем модель по фолдам и усреднеям или берем параметры с лучшего форлда 
 def predict_proba_avg_folds(model_name, X_test, use_folds='all', higher_is_better=True):
     """
     Predict class probabilities using either all CV folds (averaged)
@@ -53,7 +54,7 @@ def predict_proba_avg_folds(model_name, X_test, use_folds='all', higher_is_bette
         return model.predict_proba(X_test)[:, 1]
 
     
-
+# функция нужна чтобы для каждой из базовой модели в ансамбле получить ответы
 def get_model_probs(model_names, X_test, use_folds='all', config=None):
     """
     Generate probability predictions for multiple trained models.
@@ -67,7 +68,7 @@ def get_model_probs(model_names, X_test, use_folds='all', config=None):
         print(f"{name}: предсказания получены (use_folds={use_folds})")
     return probs_dict
 
-
+# прнедсказания для одиночной модели
 def predict_single(config, X_test, threshold=0.5):
     """
     Predict labels using a single trained model.
@@ -76,7 +77,7 @@ def predict_single(config, X_test, threshold=0.5):
     probs = probs_dict[config.predict.model_name]
     return (probs > threshold).astype(int)
 
-
+# прнедсказания для ансамбля усреднение 
 def predict_ensemble_avg(config, X_test, threshold=0.5):
     """
     Predict labels by averaging probabilities from multiple models.
@@ -85,7 +86,7 @@ def predict_ensemble_avg(config, X_test, threshold=0.5):
     avg_probs = np.mean(list(probs_dict.values()), axis=0)
     return (avg_probs > threshold).astype(int)
 
-
+# прнедсказания для ансамбля голосование 
 def predict_ensemble_voting(config, X_test, threshold=0.5):
     probs_dict = get_model_probs(config.predict.ensemble_models, X_test, config.predict.use_folds, config)
     votes = np.array([(p > threshold).astype(int) for p in probs_dict.values()])
@@ -94,7 +95,7 @@ def predict_ensemble_voting(config, X_test, threshold=0.5):
 # для стекинга 
 def predict_stacking(config, X_test):
     probs_dict = get_model_probs(
-        config.predict.ensemble_models,
+        config.model.stacking.base_models,
         X_test,
         config.predict.use_folds,
         config
@@ -109,7 +110,7 @@ def predict_stacking(config, X_test):
     return (preds > 0.5).astype(int)
 
 
-
+# сохранение ответов на тестовых данных
 def save_submission(passenger_ids, preds, filename):
     submission = pd.DataFrame(
         {"PassengerId": passenger_ids, "Survived": preds}
@@ -121,7 +122,7 @@ def save_submission(passenger_ids, preds, filename):
     print(f"Сохранено: {file_path}")
 
 
-# Словарь теперь явно принимает (config, X_tr, y_tr, X_te)
+# Словарь принимает (config, X_tr, y_tr, X_te)
 PREDICT_DISPATCH = {
     "single": lambda cfg, X: predict_single(cfg, X),
     "ensemble_avg": lambda cfg, X: predict_ensemble_avg(cfg, X),
@@ -130,7 +131,7 @@ PREDICT_DISPATCH = {
 }
 
 def run_predict(config):
-    X_test, passenger_ids = get_test_data()   # X_train_full/y_train_full больше не нужны
+    X_test, passenger_ids = get_test_data()   
 
     mode = config.predict.mode
     preds = PREDICT_DISPATCH[mode](config, X_test)
