@@ -13,7 +13,7 @@ config = {
     },
 
     'run': {   # перед запуском ознакомиться с : predict , stacking , model
-    'action': 'predict',
+    'action': 'train',
         # варианты:
         # 'train'              — обучение (classic ML или DNN или stacking, смотря на config.model.model_name)
         # 'predict'             — только инференс (используются уже сохранённые модели)
@@ -30,8 +30,8 @@ config = {
 
     # настройки предикт файла только для классик мл , обязательно здесь надо выбрать нужную настройку 
     'predict': {
-        'mode': 'ensemble_voting',              # 'single' | 'ensemble_avg' | 'ensemble_voting' |  stacking
-        'model_name': 'catboost',      # используется, если mode == 'single' , а также важно чтобы эта модель была обучена до этого
+        'mode': 'single',              # 'single' | 'ensemble_avg' | 'ensemble_voting' |  stacking
+        'model_name': 'linear_regression',      # используется, если mode == 'single' , а также важно чтобы эта модель была обучена до этого
         'ensemble_models': [  "linear_regression" ,"random_forest", "xgboost", "lightgbm"],  # для ensemble режимов
         'use_folds': 'all',   # 'all' | 'best' 
     },
@@ -39,7 +39,7 @@ config = {
     
 
     'model': {
-        'model_name': "dnn", #stacking , dnn , linear_regression,  ridge, lasso,  elasticnet,  knn,  decision_tree, random_forest, catboost, lightgbm, xgboost 
+        'model_name': "linear_regression", #stacking , dnn , linear_regression,  ridge, lasso,  elasticnet,  knn,  decision_tree, random_forest, catboost, lightgbm, xgboost 
         # для стекинга 
         'stacking': {
                 'base_models': ["linear_regression" ,"random_forest", "xgboost", "lightgbm"],
