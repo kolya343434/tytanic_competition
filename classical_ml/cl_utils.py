@@ -153,11 +153,12 @@ def tune_gyperparam(model_fn, X, y, config):
 
 
 
+
 def get_last_model_path():
     """
     Return the path to the most recently saved model.
     """
-    files = glob.glob("models/*_last_fold.pkl")
+    files = glob.glob("models/*_5_folds.pkl")
     latest_file = max(files, key=os.path.getmtime)  # по времени изменения файла
     return latest_file
 

@@ -1,6 +1,6 @@
 # Titanic ML Pipeline
 
-Полный пайплайн для соревнования [Kaggle Titanic](https://www.kaggle.com/competitions/titanic): от EDA и feature engineering до классических ML-моделей, нейросети (PyTorch) и ансамблей (averaging, voting, stacking).
+Полный пайплайн для соревнования [Kaggle Titanic](https://www.kaggle.com/competitions/titanic).
 
 ## Структура проекта
 
@@ -11,37 +11,37 @@
 ├── main.py                    # Точка входа —  запуск нужного пайплайна
 │
 ├── classical_ml/
-│   ├── cl_model.py            # Фабрики классических моделей (MODEL_REGISTRY)
-│   ├── cl_train.py            # run_cv — кросс-валидация, сохранение моделей/логов и обучение классических моеделй 
+│   ├── cl_model.py            # Фабрики классических моделей 
+│   ├── cl_train.py            # run_cv — сохранение моделей/логов и обучение классических моеделей 
 │   ├── cl_pipline.py          # run_baseline_pipeline, run_stacking_pipeline ( хранения вспомогательных функций для мейн )
 │   ├── cl_predict.py          # Инференс: запуск моделей на тестовых данных и сохранение
-│   └── cl_utils.py            # Тюнинг гиперпараметров, сохранение best_params.yaml ,вспомогательные функции 
+│   └── cl_utils.py            # вспомогательные функции: тюнинг гиперпараметров, сохранение best_params.yaml  
 │
 ├── deep_learning/
-│   ├── dl_model.py            # Архитектура нейросети (PyTorch, MLP)
+│   ├── dl_model.py            # Архитектура нейросети 
 │   ├── dl_train.py            # run_dl_training — CV-обучение с early stopping
 │   ├── dl_predict.py          # Инференс модели 
-│   ├── dl_utils.py            # set_seed, построение графиков train/val loss(вспомогательные функции)
-│   ├── dataset.py             # класс датасет для обработки данных для днн модели TitanicDataset (PyTorch Dataset)
+│   ├── dl_utils.py            # вспомогательные функции: set_seed, построение графиков train/val loss
+│   ├── dataset.py             # класс датасет для обработки данных для днн модели
 │
 ├── dataset/                   # Исходные данные (train.csv, test.csv, gender_submission.csv)
 ├── experiments/
 │   ├── results.csv            # Лог всех запусков: параметры, mean/std score, fold_scores
 │   └── oof_*.npy              # Out-of-fold предсказания (стекинга)
-├── models/                    # Сохранённые модели (по 5 фолдов на алгоритм)
+├── models/                    # Сохранённые параметры моделей (по 5 фолдов на алгоритм)
 ├── plots/                     # Графики train vs val loss (по фолдам, для DNN)
 ├── submissions/               # Готовые файлы для загрузки на Kaggle
-├── best_params.yaml           # Последние подобранные гиперпараметры по каждой модели(для быстрого просмотра и анализа)
+├── best_params.yaml           # Последние подобранные гиперпараметры по каждой модели
 ├── eda.ipynb                  # Разведочный анализ данных
-├── feature_engineering.ipynb  # Эксперименты с новыми признаками(анализ future importance)
-└── titanic.zip                # Исходные данные в зип файле (train.csv, test.csv, gender_submission.csv)
+├── future_importance.ipynb  # Эксперименты с новыми признаками(анализ future importance)
+└── house-prices-advanced-regression-techniques.zip               
 ```
 
 ## Принципы, на которых построен пайплайн
 
-- **Сырые данные неизменны.** `train.csv`/`test.csv` никогда не перезаписываются. Весь препроцессинг выполняется заново при каждом запуске через `preprocess()` в `data.py` — это гарантирует, что train и test всегда обрабатываются идентично.
+- **Сырые данные неизменны.** `train.csv`/`test.csv` никогда не перезаписываются. Весь препроцессинг выполняется заново при каждом запуске через `preprocess()` в `data.py` .
 - **EDA — только исследование.** Ноутбуки `eda.ipynb`/`feature_engineering.ipynb` ничего не сохраняют на диск; вся логика трансформаций, которую решили оставить, переносится кодом в `data.py`.
-- **Конфиг — единая точка запуска** Все гиперпараметры моделей, пути к данным, настройки сохранения и режим инференса задаются в `config.py` (структура вложенная: `config.model.<model_name>.<param>`).
+- **Конфиг — единая точка запуска** Все гиперпараметры моделей, пути к данным, настройки сохранения и режим инференса задаются в `config.py` .
 - **Реестры ** `MODEL_REGISTRY`, `METRICS_REGISTRY`, `PREDICT_DISPATCH` — добавление новой модели/режима не требует правки диспетчерской логики.
 
 ## Feature Engineering
@@ -63,7 +63,7 @@
 
 **Кросс-валидация:** `StratifiedKFold(n_splits=5)` .
 
-**Тюнинг гиперпараметров:** `tune_gyperparam()` → `GridSearchCV` по каждой модели.  (например, для CatBoost/LightGBM не тюнятся `subsample`/`reg_alpha`) .
+**Тюнинг гиперпараметров:** `tune_gyperparam()` → `GridSearchCV` по каждой модели .
 
 **Сохранение моделей:** для каждого алгоритма сохраняются **все 5 моделей** (по одной на фолд) в одном файле `models/{model_name}_5_folds.pkl`, вместе с их val-скорами. При инференсе можно выбрать режим через `config.predict.use_folds`:
 - `"all"` — усреднение вероятностей по всем 5 фолдам (рекомендуемый, статистически надёжный вариант),
@@ -71,7 +71,7 @@
 
 ## Нейросеть (PyTorch)
 
-Простой MLP (`Linear → ReLU → Dropout → Linear`), обучается той же схемой CV (`StratifiedKFold`, 5 фолдов), с:
+Простой MLP , обучается той же схемой CV (`StratifiedKFold`, 5 фолдов), с:
 - **Early stopping** по val loss (`patience`, `min_delta` — из конфига);
 - **CosineAnnealingLR** — для снижения learning rate;
 - **`BCEWithLogitsLoss(pos_weight=...)`** ;
@@ -97,12 +97,38 @@
 ## Запуск
 
 Всё управляется через `config.py` (какая модель/режим активны) и единую точку входа `main.py`:
+по дефолту установлено обучение байзлайна(catboost) и вывод информации о качестве на валидации
 
 
-в config.py run мы выбираем режим тренировки или предсказания ,
-если выбрали тренировку то в model (выбираем нужную модель для тренировке в model_name) и запускаем мейн,
-если выбрали predict , то в предсказаниях моделей выбираем модель ,которую будем использовать для предсказаний
 
+
+## Конфигурация запуска (config.py)
+
+Порядок настройки перед запуском:
+
+1. **`run.action`** — выбираем режим: `train` / `predict` / `train_and_predict` / `stacking`
+2. Если **`predict`** — настраиваем секцию `predict` (mode, model_name, ensemble_models, use_folds). ⚠️ Важно: указывать можно только те модели, которые уже обучены — иначе пайплайн упадёт при инференсе.
+3. Если **`train`** — идём в `model`, выбираем `model_name` и её гиперпараметры
+
+более подробное пояснение функционала 
+### run
+| Значение | Что делает |
+| :--- | :--- |
+| `train` | Обучение (classic ML / DNN / stacking — зависит от `model.model_name`) |
+| `predict` | Только инференс на уже сохранённых моделях |
+| `train_and_predict` | Обучение + сразу инференс |
+| `stacking` | Обучение стекинга (base_models + мета-модель) |
+
+### predict (используется только при action = 'predict')
+- `mode`: `single` / `ensemble_avg` / `stacking`
+- `model_name`: используется при `mode == 'single'`
+- `ensemble_models`: список моделей для `mode == 'ensemble_avg'`
+- `use_folds`: `all` / `best`
+
+### model (используется только при action = 'train')
+- `model_name`: `stacking`, `dnn`, `linear_regression`, `ridge`, `lasso`, `elasticnet`, `knn`, `decision_tree`, `random_forest`, `catboost`, `lightgbm`, `xgboost`
+- `stacking.base_models` / `stacking.meta_model` — настройки стекинга
+- гиперпараметры каждой модели — в соответствующей секции (выбранные гиперпараметры для классик мл будут работать только если закомментировать в файле cl_pipline внутри функции run_baseline_pipeline строку tune_gyperparam(model_fn, X, y, config))
 
 ```python
 
@@ -112,7 +138,8 @@ python main.py
 py -m pip install -r requirements.txt
 ```
 
-`main.py` определяет, что запускать, по `config.model.model_name` (`"dnn"` → нейросеть, иначе → classic ML baseline), и отдельно вызывает `run_predict(config)` для генерации `submissions/submission_<mode>.csv`.
+`main.py` определяет, что запускать, по `config.model.model_name` .
+
 
 ## Baseline
  
